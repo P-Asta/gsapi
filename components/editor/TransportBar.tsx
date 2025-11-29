@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { useTimelineStore } from "@/store/useTimelineStore";
 
 const formatTime = (value: number) => {
@@ -61,55 +63,104 @@ const TransportBar = ({ variant = "default" }: TransportBarProps) => {
   const setCurrentTime = useTimelineStore((state) => state.setCurrentTime);
   const zoom = useTimelineStore((state) => state.zoom);
   const setZoom = useTimelineStore((state) => state.setZoom);
+  const selectedLayerId = useTimelineStore((state) => state.selectedLayerId);
+  const addClip = useTimelineStore((state) => state.addClip);
+
+  const CLIP_LABEL_PRESETS = [
+    "xy",
+    "scale",
+    "rotate",
+    "opacity",
+    "blur",
+  ] as const;
+  const [showAddMenu, setShowAddMenu] = useState(false);
 
   return (
     <div
-      className={`flex flex-wrap items-center gap-3 border border-white/5 bg-white/5 shadow-2xl shadow-black/40 backdrop-blur ${
+      className={`flex flex-wrap relative z-50 items-center justify-between gap-3 border border-white/5 bg-gradient-to-r from-[#050814] via-[#050814]/95 to-[#050814] shadow-2xl shadow-black/40 backdrop-blur ${
         variant === "compact"
           ? "rounded-2xl px-3 py-1.5 text-xs"
           : "rounded-full px-4 py-1.5"
       }`}
     >
-      <IconButton
-        variant={variant}
-        label={isPlaying ? "Pause" : "Play"}
-        onClick={togglePlay}
-      >
-        <PlayIcon playing={isPlaying} />
-      </IconButton>
-      <IconButton
-        variant={variant}
-        label="Restart"
-        onClick={() => {
-          setCurrentTime(0);
-        }}
-      >
-        <RestartIcon />
-      </IconButton>
+      <div className="flex items-center gap-2">
+        <IconButton
+          variant={variant}
+          label={isPlaying ? "Pause" : "Play"}
+          onClick={togglePlay}
+        >
+          <PlayIcon playing={isPlaying} />
+        </IconButton>
+        <IconButton
+          variant={variant}
+          label="Restart"
+          onClick={() => {
+            setCurrentTime(0);
+          }}
+        >
+          <RestartIcon />
+        </IconButton>
+      </div>
       <div
-        className={`flex items-center gap-2 text-white/80 ${
-          variant === "compact" ? "text-xs" : "text-sm"
+        className={`flex items-center gap-2 rounded-full bg-black/20 px-3 py-1 text-white/80 ${
+          variant === "compact" ? "text-[11px]" : "text-sm"
         }`}
       >
         <span className="tabular-nums">{formatTime(currentTime)}</span>
         <span className="text-white/40">/</span>
         <span className="tabular-nums">{formatTime(totalDuration)}</span>
       </div>
-      <label
-        className={`flex items-center gap-2 uppercase tracking-[0.2em] text-white/50 ${
-          variant === "compact" ? "text-[10px]" : "text-xs"
-        }`}
-      >
-        Zoom
-        <input
-          type="range"
-          min={60}
-          max={260}
-          value={zoom}
-          onChange={(event) => setZoom(Number(event.target.value))}
-          className="h-1 w-28 accent-[#6d5dfc]"
-        />
-      </label>
+      <div className="flex items-center gap-3">
+        <label
+          className={`flex items-center gap-2 uppercase tracking-[0.2em] text-white/50 ${
+            variant === "compact" ? "text-[10px]" : "text-xs"
+          }`}
+        >
+          Zoom
+          <input
+            type="range"
+            min={60}
+            max={260}
+            value={zoom}
+            onChange={(event) => setZoom(Number(event.target.value))}
+            className="h-1 w-24 accent-[#6d5dfc]"
+          />
+        </label>
+        <div className="relative">
+          <button
+            type="button"
+            disabled={!selectedLayerId}
+            onClick={() => setShowAddMenu((open) => !open)}
+            className="flex items-center gap-1 rounded-full border border-white/20 bg-white/5 px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-white transition hover:border-white/60 disabled:opacity-30"
+          >
+            <span className="text-xs">＋</span>
+            <span>Clip</span>
+          </button>
+          {showAddMenu && (
+            <div
+              className="absolute right-0 mt-2 w-44 rounded-2xl border border-white/15 bg-[#050814]/98 p-1 text-xs shadow-xl shadow-black/60"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="px-2 pb-1 pt-1 text-[10px] uppercase tracking-[0.2em] text-white/40">
+                Segment Type
+              </div>
+              {CLIP_LABEL_PRESETS.map((label) => (
+                <button
+                  key={label}
+                  type="button"
+                  className="flex w-full items-center justify-between rounded-xl px-3 py-1.5 text-left text-[11px] text-white/80 hover:bg-white/10"
+                  onClick={() => {
+                    if (!selectedLayerId) return;
+                    addClip(selectedLayerId, label);
+                  }}
+                >
+                  <span className="uppercase tracking-[0.18em]">{label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 };

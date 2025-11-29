@@ -4,6 +4,12 @@
   --background: #ffffff;
   --foreground: #171717;
 }
+* {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
 
 @theme inline {
   --color-background: var(--background);

@@ -27,7 +27,7 @@ export const INITIAL_LAYERS: Layer[] = [
     clips: [
       {
         id: 'clip-orb-intro',
-        label: 'Float In',
+        label: 'xy',
         start: 0,
         duration: 2.4,
         easing: bezier('ease-orb-intro', 0.27, 0.05, 0.32, 1),
@@ -35,7 +35,7 @@ export const INITIAL_LAYERS: Layer[] = [
       },
       {
         id: 'clip-orb-wiggle',
-        label: 'Drift',
+        label: 'xy',
         start: 2.5,
         duration: 3,
         easing: bezier('ease-orb-wiggle', 0.37, 0.01, 0.2, 0.99),
@@ -52,7 +52,7 @@ export const INITIAL_LAYERS: Layer[] = [
     clips: [
       {
         id: 'clip-square-pop',
-        label: 'Pop',
+        label: 'scale',
         start: 0.6,
         duration: 1.2,
         easing: bezier('ease-square-pop', 0.55, 0.09, 0.68, 0.53),
@@ -60,7 +60,7 @@ export const INITIAL_LAYERS: Layer[] = [
       },
       {
         id: 'clip-square-slide',
-        label: 'Slide',
+        label: 'xy',
         start: 1.9,
         duration: 2.6,
         easing: bezier('ease-square-slide', 0.18, 0.69, 0.29, 0.99),
@@ -77,7 +77,7 @@ export const INITIAL_LAYERS: Layer[] = [
     clips: [
       {
         id: 'clip-title-rise',
-        label: 'Rise',
+        label: 'xy',
         start: 0.2,
         duration: 1.4,
         easing: bezier('ease-title', 0.17, 0.67, 0.38, 0.96),
@@ -85,7 +85,7 @@ export const INITIAL_LAYERS: Layer[] = [
       },
       {
         id: 'clip-title-shift',
-        label: 'Drift',
+        label: 'xy',
         start: 2.1,
         duration: 2.8,
         easing: bezier('ease-title-shift', 0.4, 0.15, 0.05, 1),

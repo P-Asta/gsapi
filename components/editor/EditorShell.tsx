@@ -64,7 +64,7 @@ const EditorShell = () => {
       const MAX_RATIO = 0.99;
 
       const handleMove = (moveEvent: PointerEvent) => {
-        const rawRatio = (moveEvent.clientX - rect.left) / rect.width;
+        const rawRatio = 1 - (moveEvent.clientX - rect.left) / rect.width;
         const nextRatio = Math.min(Math.max(rawRatio, MIN_RATIO), MAX_RATIO);
         setPreviewRatio(nextRatio);
       };
@@ -81,9 +81,9 @@ const EditorShell = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[#05060a] text-white">
-      <div className="mx-auto flex max-w-[1400px] flex-col gap-8 px-8 pb-16 pt-6">
-        <div className="sticky top-4 z-40 space-y-4">
+    <div className="h-screen overflow-hidden bg-[#05060a] text-white">
+      <div className="mx-auto flex h-full max-w-[1400px] flex-col gap-6 px-8 py-4">
+        <div className="space-y-4">
           <header className="border border-white/10 bg-[#050509]/90 px-5 py-4 shadow-[0_25px_80px_rgba(0,0,0,0.45)] backdrop-blur">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
@@ -105,14 +105,6 @@ const EditorShell = () => {
                   className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-white transition hover:border-white/50"
                 >
                   + Layer
-                </button>
-                <button
-                  type="button"
-                  disabled={!selectedLayerId}
-                  onClick={() => selectedLayerId && addClip(selectedLayerId)}
-                  className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-white transition hover:border-white/50 disabled:opacity-40"
-                >
-                  + Clip
                 </button>
                 <button
                   type="button"
@@ -188,8 +180,10 @@ const EditorShell = () => {
           />
         </div>
 
-        <div className="rounded-[28px] border border-white/8 bg-[#04050d]/90 p-4 shadow-[0_20px_80px_rgba(0,0,0,0.45)]">
-          <Timeline />
+        <div className="flex-1 min-h-0">
+          <div className="h-full rounded-[28px] border border-white/8 bg-[#04050d]/90 p-4 shadow-[0_20px_80px_rgba(0,0,0,0.45)]">
+            <Timeline />
+          </div>
         </div>
       </div>
     </div>

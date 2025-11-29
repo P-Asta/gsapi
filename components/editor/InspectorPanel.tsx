@@ -4,14 +4,16 @@ import GraphEditor from "@/components/editor/GraphEditor";
 import { Clip } from "@/lib/timeline-types";
 import { useTimelineStore } from "@/store/useTimelineStore";
 
-const numericProps: Array<keyof Clip['props']> = [
-  'x',
-  'y',
-  'scale',
-  'rotate',
-  'opacity',
-  'blur',
-];
+const getAllowedPropsForClip = (clip: Clip): Array<keyof Clip["props"]> => {
+  const label = clip.label.toLowerCase();
+  if (label === "xy") return ["x", "y"];
+  if (label === "scale") return ["scale"];
+  if (label === "rotate") return ["rotate"];
+  if (label === "opacity") return ["opacity"];
+  if (label === "blur") return ["blur"];
+  // 기본은 xy처럼 좌표만 허용
+  return ["x", "y"];
+};
 
 const PropertyInput = ({
   label,
@@ -42,7 +44,7 @@ const InspectorPanel = () => {
 
   const selectedLayer = layers.find((layer) => layer.id === selectedLayerId);
   const selectedClip = selectedLayer?.clips.find(
-    (clip) => clip.id === selectedClipId,
+    (clip) => clip.id === selectedClipId
   );
 
   if (!selectedLayer || !selectedClip) {
@@ -65,12 +67,12 @@ const InspectorPanel = () => {
       </header>
       <div className="rounded-2xl border border-white/5 bg-white/5 p-4">
         <div className="grid grid-cols-2 gap-3">
-          {numericProps.map((propKey) => (
+          {getAllowedPropsForClip(selectedClip).map((propKey) => (
             <PropertyInput
               key={propKey}
               label={propKey}
               value={
-                typeof selectedClip.props[propKey] === 'number'
+                typeof selectedClip.props[propKey] === "number"
                   ? (selectedClip.props[propKey] as number)
                   : undefined
               }
@@ -99,4 +101,3 @@ const InspectorPanel = () => {
 };
 
 export default InspectorPanel;
-

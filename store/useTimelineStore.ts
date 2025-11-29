@@ -30,7 +30,7 @@ type EditorState = {
   selectClip: (layerId: string, clipId: string) => void;
   selectLayer: (layerId: string) => void;
   addLayer: () => void;
-  addClip: (layerId: string) => void;
+  addClip: (layerId: string, label?: string) => void;
   removeClip: (layerId: string, clipId: string) => void;
   moveClip: (layerId: string, clipId: string, start: number) => void;
   updateClipDuration: (
@@ -41,6 +41,16 @@ type EditorState = {
   updateClipProps: (
     layerId: string,
     clipId: string,
+    props: Partial<Clip["props"]>
+  ) => void;
+  /**
+   * Stage(프리뷰)에서 드래그 등으로 넘어온 변경을
+   * 현재 타임라인 위치 기준으로 해당 레이어의 클립에 반영하거나,
+   * 없으면 새 클립을 추가하는 헬퍼.
+   */
+  upsertPropsFromStage: (
+    targetId: string,
+    time: number,
     props: Partial<Clip["props"]>
   ) => void;
   updateEaseHandle: (
@@ -130,6 +140,16 @@ const createLayer = (index: number): Layer => {
   };
 };
 
+const inferLabelFromProps = (props: Partial<Clip["props"]>): string => {
+  const keys = Object.keys(props) as (keyof Clip["props"])[];
+  if (keys.includes("x") || keys.includes("y")) return "xy";
+  if (keys.includes("scale")) return "scale";
+  if (keys.includes("rotate")) return "rotate";
+  if (keys.includes("blur")) return "blur";
+  if (keys.includes("opacity")) return "opacity";
+  return "xy";
+};
+
 export const useTimelineStore = create<EditorState>((set) => ({
   layers: INITIAL_LAYERS,
   totalDuration: TOTAL_DURATION,
@@ -185,7 +205,7 @@ export const useTimelineStore = create<EditorState>((set) => ({
         selectedClipId: newLayer.clips[0]?.id,
       };
     }),
-  addClip: (layerId) =>
+  addClip: (layerId, label) =>
     set((state) => {
       let newClipId: string | undefined;
       const layers = state.layers.map((layer) => {
@@ -200,7 +220,7 @@ export const useTimelineStore = create<EditorState>((set) => ({
           Math.max(state.totalDuration - 0.3, 0)
         );
         const clip = createClip({
-          label: `Clip ${layer.clips.length + 1}`,
+          label: label ?? `Clip ${layer.clips.length + 1}`,
           start,
           duration: Math.max(Math.min(1.2, state.totalDuration - start), 0.25),
         });
@@ -262,6 +282,63 @@ export const useTimelineStore = create<EditorState>((set) => ({
           : layer
       ),
     })),
+  upsertPropsFromStage: (targetId, time, props) =>
+    set((state) => {
+      const label = inferLabelFromProps(props);
+      let nextSelectedLayerId = state.selectedLayerId;
+      let nextSelectedClipId = state.selectedClipId;
+
+      const layers = state.layers.map((layer) => {
+        if (layer.targetId !== targetId) return layer;
+
+        nextSelectedLayerId = layer.id;
+
+        // 같은 label 중에서 현재 타임라인 위치에 걸쳐 있는 클립 우선
+        const labelLower = label.toLowerCase();
+        const candidateClips = layer.clips.filter(
+          (clip) => clip.label.toLowerCase() === labelLower
+        );
+
+        const activeClip = candidateClips.find(
+          (clip) => time >= clip.start && time <= clip.start + clip.duration
+        );
+
+        if (activeClip) {
+          nextSelectedClipId = activeClip.id;
+          return mutateClip(layer, activeClip.id, (clip) => ({
+            ...clip,
+            // 드래그로 편집한 경우 항상 화면에 보이도록 opacity 1로 보정
+            props: { ...clip.props, ...props, opacity: 1 },
+          }));
+        }
+
+        // 없으면 새 클립 추가 (타임라인을 벗어나지 않도록 duration 보정)
+        const start = clamp(time, 0, Math.max(state.totalDuration - 0.3, 0));
+        const duration = Math.max(
+          Math.min(1.2, state.totalDuration - start),
+          0.25
+        );
+        const clip = createClip({
+          label,
+          start,
+          duration,
+          props: { opacity: 1, ...(props as Clip["props"]) },
+        });
+
+        nextSelectedClipId = clip.id;
+
+        return {
+          ...layer,
+          clips: [...layer.clips, clip],
+        };
+      });
+
+      return {
+        layers,
+        selectedLayerId: nextSelectedLayerId,
+        selectedClipId: nextSelectedClipId,
+      };
+    }),
   updateEaseHandle: (layerId, clipId, handleIndex, point) =>
     set((state) => ({
       layers: state.layers.map((layer) =>
